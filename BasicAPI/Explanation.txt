@@ -1,0 +1,5 @@
+Explanation of: BasicAPI
+
+BasicAPI is the API that both sides, core and game can use!
+For example, Vector3 objects. Normally both sides should use
+them. So, BasicAPI is where they reside.

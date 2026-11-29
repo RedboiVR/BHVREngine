@@ -1,0 +1,8 @@
+Explanation of: CoreProvider
+
+CoreProvider is the lua module that provides basic rendering,
+geometry, physics, lighting, and other core things necessary
+for a game engine. BHVR lets the programmer write their own
+versions of these core scripts for their specific game. BHVR
+is practically the runtime with additional helpers to fully
+customize a game.

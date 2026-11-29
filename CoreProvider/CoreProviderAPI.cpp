@@ -1,0 +1,12 @@
+/*
+    Full core provider API system.
+*/
+
+#include "CoreProviderAPI.hpp"
+#include "Geometry.hpp"
+
+extern "C" void InitCoreProviderAPI(lua_State* L){
+    lua_newtable(L);
+    // Initialize geometry table.
+    BHVR::Core::Geometry::Init(L);
+}
