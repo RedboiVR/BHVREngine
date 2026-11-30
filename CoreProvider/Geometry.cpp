@@ -251,6 +251,12 @@ static int Mesh__NewIndex(lua_State* L){
     return 0;
 }
 
+static int Mesh__gc(lua_State* L){
+    Mesh* mesh = (Mesh*)luaL_checkudata(L, 1, "BHVR.Geometry.Mesh");
+    mesh->~Mesh();
+    return 0;
+}
+
 // Geometry namespace.
 namespace BHVR::Core::Geometry {
     // Initializer for CoreProviderAPI.
@@ -286,6 +292,8 @@ namespace BHVR::Core::Geometry {
         luaL_newmetatable(L, "BHVR.Geometry.Mesh");
         lua_pushcfunction(L, Mesh__Index);
         lua_setfield(L, -2, "__index");
+        lua_pushcfunction(L, Mesh__gc);
+        lua_setfield(L, -2, "__gc");
         lua_pushcfunction(L, Mesh__NewIndex);
         lua_setfield(L, -2, "__newindex");
         lua_pop(L, 1);
