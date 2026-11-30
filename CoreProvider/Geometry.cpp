@@ -3,7 +3,6 @@
 */
 
 #include <cstring>
-#include <iterator>
 #include "Geometry.hpp"
 
 using namespace BHVR::Core::Geometry;
@@ -71,7 +70,7 @@ static int Vertex__NewIndex(lua_State* L){
         BHVR::BasicAPI::Vec3* vec = (BHVR::BasicAPI::Vec3*)luaL_checkudata(L, 3, "BHVR.Vec3");
         vert->Normal = *vec;
     }else{
-        return luaL_error(L, "Cannot be edited as this is constant.");
+        return luaL_error(L, "%s Cannot be edited.", str);
     }
     return 1;
 }
@@ -101,7 +100,7 @@ static int Edge__NewIndex(lua_State* L){
     }else if (!strcmp(str, "v2")) {
         edge->v2 = (uint32_t)luaL_checkinteger(L, 3);
     }else{
-        return luaL_error(L, "Cannot be edited as this is constant.");
+        return luaL_error(L, "%s Cannot be edited.", str);
     }
     return 0;
 }
@@ -140,7 +139,7 @@ static int Face__NewIndex(lua_State* L){
     if (!strcmp(str, "Vertices")) {
         luaL_checktype(L, 3, LUA_TTABLE);
 
-        for (size_t i=0; i<std::size(face->Vertices); i++) {
+        for (size_t i=0; i<3; i++) {
             lua_rawgeti(L, 3, (lua_Integer)i+1);
             face->Vertices[i] = (uint32_t)luaL_checkinteger(L, -1);
             lua_pop(L, 1);
@@ -148,13 +147,13 @@ static int Face__NewIndex(lua_State* L){
     }else if (!strcmp(str, "Edges")) {
         luaL_checktype(L, 3, LUA_TTABLE);
 
-        for (size_t i=0; i<std::size(face->Edges); i++) {
+        for (size_t i=0; i<3; i++) {
             lua_rawgeti(L, 3, (lua_Integer)i+1);
             face->Edges[i] = (uint32_t)luaL_checkinteger(L, -1);
             lua_pop(L, 1);
         }
     }else{
-        return luaL_error(L, "Cannot be edited as this is constant.");
+        return luaL_error(L, "%s Cannot be edited.", str);
     }
 
     return 0;
@@ -185,6 +184,23 @@ static int Plane__Index(lua_State* L){
     return 1;
 }
 
+static int Plane__NewIndex(lua_State* L){
+    Plane* plane = (Plane*)luaL_checkudata(L, 1, "BHVR.Geometry.Plane");
+    const char *str = luaL_checkstring(L, 2);
+
+    if (!strcmp(str, "Origin")) {
+        Vertex* vert = (Vertex*)luaL_checkudata(L, 3, "BHVR.Geometry.Vertex");
+        plane->Origin = *vert;
+    }else if (!strcmp(str, "Normal")) {
+        BHVR::BasicAPI::Vec3* vec = (BHVR::BasicAPI::Vec3*)luaL_checkudata(L, 3, "BHVR.Vec3");
+        plane->Normal = *vec;
+    }else{
+        return luaL_error(L, "%s Cannot be edited.", str);
+    }
+
+    return 0;
+}
+
 static int Mesh__Index(lua_State* L){
     Mesh* mesh = (Mesh*)luaL_checkudata(L, 1, "BHVR.Geometry.Mesh");
     const char *str = luaL_checkstring(L, 2);
@@ -206,6 +222,32 @@ static int Mesh__Index(lua_State* L){
         lua_pushnil(L);
     }
     return 1;
+}
+
+static int Mesh__NewIndex(lua_State* L){
+    Mesh* mesh = (Mesh*)luaL_checkudata(L, 1, "BHVR.Geometry.Mesh");
+    const char *str = luaL_checkstring(L, 2);
+
+    if (!strcmp(str, "Faces")) {
+        luaL_checktype(L, 3, LUA_TTABLE);
+        size_t count = lua_rawlen(L, 3);
+
+        mesh->Faces.clear();
+        mesh->Faces.reserve(count);
+
+        for (size_t i=0; i<count; i++){
+            lua_rawgeti(L, 3, (lua_Integer)i+1);
+
+            Face* face = (Face*)luaL_checkudata(L, -1, "BHVR.Geometry.Face");
+            mesh->Faces.push_back(*face);
+
+            lua_pop(L, 1);
+        }
+    }else{
+        return luaL_error(L, "%s Cannot be edited.", str);
+    }
+
+    return 0;
 }
 
 // Geometry namespace.
@@ -236,11 +278,15 @@ namespace BHVR::Core::Geometry {
         luaL_newmetatable(L, "BHVR.Geometry.Plane");
         lua_pushcfunction(L, Plane__Index);
         lua_setfield(L, -2, "__index");
+        lua_pushcfunction(L, Plane__NewIndex);
+        lua_setfield(L, -2, "__newindex");
         lua_pop(L, 1);
 
         luaL_newmetatable(L, "BHVR.Geometry.Mesh");
         lua_pushcfunction(L, Mesh__Index);
         lua_setfield(L, -2, "__index");
+        lua_pushcfunction(L, Mesh__NewIndex);
+        lua_setfield(L, -2, "__newindex");
         lua_pop(L, 1);
 
         // require "CoreProviderAPI"
