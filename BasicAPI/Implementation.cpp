@@ -5,6 +5,7 @@
 #include "Implementation.hpp"
 
 #include <cstring>
+#include <new>
 
 using namespace BHVR::BasicAPI;
 

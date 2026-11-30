@@ -3,6 +3,7 @@
 */
 
 #include <cstring>
+#include <new>
 #include "Geometry.hpp"
 
 using namespace BHVR::Core::Geometry;
