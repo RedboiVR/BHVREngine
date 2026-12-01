@@ -32,19 +32,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-g++ ^
--shared ^
--std=c++17 ^
--O2 ^
--Wall ^
--Wextra ^
--I"./Lua" ^
--I"./BasicAPI" ^
-"-I./CoreProvider" ^
-"./BasicAPI/Implementation.cpp" ^
-"./CoreProvider/CoreProviderAPI.cpp" ^
-"./CoreProvider/Geometry.cpp" ^
--o "./Build/CoreProviderAPI.dll"
+g++ -shared -std=c++17 -O2 -Wall -Wextra -I "./Lua" -I "./BasicAPI" "-I./CoreProvider" "./BasicAPI/Implementation.cpp" "./CoreProvider/CoreProviderAPI.cpp" "./CoreProvider/Geometry.cpp" -o "./Build/CoreProviderAPI.dll"
 if errorlevel 1 (
     echo.
     echo ERROR: Compilation failed.
