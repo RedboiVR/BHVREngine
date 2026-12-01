@@ -10,9 +10,14 @@ using namespace BHVR::Core::Geometry;
 
 // A template that pushes userdata in a single function.
 template <typename T>
-static T* Push(lua_State* L){
+static T* Push(lua_State* L, const char *metatable_name){
     void *storage = lua_newuserdatauv(L, sizeof(T), 0);
-    return new (storage) T{};
+    T* obj = new (storage) T{};
+
+    luaL_getmetatable(L, metatable_name);
+    lua_setmetatable(L, -2);
+
+    return obj;
 }
 
 // i had to write this god forsaken function 3 TIMES.
@@ -21,15 +26,15 @@ static int Instantiate(lua_State* L){
     const char *str = luaL_checkstring(L, 1);
 
     if (!strcmp(str, "Vertex")) {
-        Push<Vertex>(L);
+        Push<Vertex>(L, "BHVR.Geometry.Vertex");
     }else if (!strcmp(str, "Edge")) {
-        Push<Edge>(L);
+        Push<Edge>(L, "BHVR.Geometry.Edge");
     }else if (!strcmp(str, "Plane")) {
-        Push<Plane>(L);
+        Push<Plane>(L, "BHVR.Geometry.Plane");
     }else if (!strcmp(str, "Face")) {
-        Push<Face>(L);
+        Push<Face>(L, "BHVR.Geometry.Face");
     }else if (!strcmp(str, "Mesh")) {
-        Push<Mesh>(L);
+        Push<Mesh>(L, "BHVR.Geometry.Mesh");
     }else{
         return luaL_error(L, "[BHVR]: %s is an unknown geometric type.", str);
     }
@@ -41,20 +46,15 @@ static int Vertex__Index(lua_State* L){
     const char *str = luaL_checkstring(L, 2);
 
     if (!strcmp(str, "Position")) {
-        BHVR::BasicAPI::Vec3 *pos = Push<BHVR::BasicAPI::Vec3>(L);
+        BHVR::BasicAPI::Vec3 *pos = Push<BHVR::BasicAPI::Vec3>(L, "BHVR.Vec3");
         *pos = Vert->Position;
     }else if (!strcmp(str, "Normal")) {
-        BHVR::BasicAPI::Vec3 *norm = Push<BHVR::BasicAPI::Vec3>(L);
+        BHVR::BasicAPI::Vec3 *norm = Push<BHVR::BasicAPI::Vec3>(L, "BHVR.Vec3");
         *norm = Vert->Normal;
     }else if (!strcmp(str, "vid")) {
         lua_pushnumber(L, (double)Vert->vid);
     }else {
         lua_pushnil(L);
-    }
-
-    if (!strcmp(str, "Position") || !strcmp(str, "Normal")) {
-        luaL_getmetatable(L, "BHVR.Vec3");
-        lua_setmetatable(L, -2);
     }
 
     return 1;
@@ -73,7 +73,7 @@ static int Vertex__NewIndex(lua_State* L){
     }else{
         return luaL_error(L, "%s Cannot be edited.", str);
     }
-    return 1;
+    return 0;
 }
 
 static int Edge__Index(lua_State* L){
@@ -165,10 +165,10 @@ static int Plane__Index(lua_State* L){
     const char *str = luaL_checkstring(L, 2);
 
     if (!strcmp(str, "Origin")) {
-        Vertex *vert = Push<Vertex>(L);
+        Vertex *vert = Push<Vertex>(L, "BHVR.Geometry.Vertex");
         *vert = plane->Origin;
     }else if (!strcmp(str, "Normal")) {
-        BHVR::BasicAPI::Vec3 *vec = Push<BHVR::BasicAPI::Vec3>(L);
+        BHVR::BasicAPI::Vec3 *vec = Push<BHVR::BasicAPI::Vec3>(L, "BHVR.Vec3");
         *vec = plane->Normal;
     }else{
         lua_pushnil(L);
@@ -211,7 +211,7 @@ static int Mesh__Index(lua_State* L){
     }else if (!strcmp(str, "Faces")) {
         lua_createtable(L, (int)mesh->Faces.size(), 0);
         for (int i=0; i<(int)mesh->Faces.size(); i++){
-            Face* face = Push<Face>(L);
+            Face* face = Push<Face>(L, "BHVR.Geometry.Face");
             *face = mesh->Faces[i];
 
             luaL_getmetatable(L, "BHVR.Geometry.Face");
