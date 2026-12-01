@@ -20,7 +20,7 @@
 
 // API systems
 namespace BHVR::Core::Geometry {
-    void Init(lua_State* L);
+    void InitGeometry(lua_State* L);
     struct Vertex {
         BHVR::BasicAPI::Vec3 Position;
         BHVR::BasicAPI::Vec3 Normal;
